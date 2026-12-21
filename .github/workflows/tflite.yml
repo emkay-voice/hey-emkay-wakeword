@@ -1,0 +1,49 @@
+# A release's model as the tflite and .json Linux Voice Assistant's
+# openWakeWord takes (#1), for Emkay Assist (emkay-voice/emkay-bootable#7),
+# added to the release next to the ONNX. Run by hand: Actions → Make tflite.
+# tools/to_tflite.py stops if the tflite doesn't score as the ONNX does.
+name: Make tflite
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release whose ONNX model to convert (e.g. v0.1)"
+        required: true
+      upload:
+        description: "Add the files to the release (off: only check and keep them as an artifact)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  tflite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The release's model
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+        run: |
+          mkdir -p out
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D out -p "*.onnx"
+          ls -la out
+      - name: Convert and check
+        run: |
+          pip install -q tensorflow-cpu onnx onnxruntime onnx2tf onnx_graphsurgeon sng4onnx psutil \
+            ai-edge-litert "pyopen-wakeword>=1,<2"
+          python tools/to_tflite.py out/*.onnx
+          sha256sum out/*
+      - name: Keep the files
+        uses: actions/upload-artifact@v4
+        with:
+          name: hey-emkay-tflite-${{ inputs.tag }}
+          path: out
+      - name: Add them to the release
+        if: inputs.upload
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/*.tflite out/*.json --clobber

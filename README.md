@@ -99,6 +99,13 @@ was trained with is in [`models/`](models).
 (205 kB), trained on Colab's free T4 with the defaults here: 50,000 clips, 50,000 steps,
 4 AudioSet shards ([`models/hey_emkay_v0.1.yml`](models/hey_emkay_v0.1.yml)).
 
+The same model as Linux Voice Assistant's openWakeWord takes it, for Emkay Assist:
+[`hey_emkay_v0.1.tflite`](https://github.com/emkay-voice/hey-emkay-wakeword/releases/download/v0.1/hey_emkay_v0.1.tflite)
+and [`hey_emkay_v0.1.json`](https://github.com/emkay-voice/hey-emkay-wakeword/releases/download/v0.1/hey_emkay_v0.1.json)
+(in `wakewords/custom/openwakeword/`, it shows in Home Assistant as *Hey Emkay (OWW)*). Made
+from the ONNX by *Actions → Make tflite* ([`tools/to_tflite.py`](tools/to_tflite.py)), which
+stops unless both score the same (on 3000 inputs, and on audio through pyopen-wakeword).
+
 `evaluate.py` on the held-out clips (with noise and room echo added) and 10.7 h of
 validation audio:
 
