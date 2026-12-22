@@ -1,4 +1,4 @@
-# hey-emkay-wakeword
+# <img src='https://raw.githubusercontent.com/emkay-voice/design/main/icons/wakeword.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> hey-emkay-wakeword
 
 Training for **"hey M K"**, the wake word of [Emkay](https://github.com/emkay-voice/emkay):
 an [openWakeWord](https://github.com/dscripka/openWakeWord) model, trained with
